@@ -4,9 +4,14 @@ Zapis rozmowy kształtującej z właścicielką apki, 2026-08-20. Brief leży w 
 (fallback), bo rejestr patchy pulpitu był z sesji operatorki niedostępny.
 
 - **Co robi (end-to-end):** czyta dzienne dane telefoniczne z Firestore
-  (`ew_phone_log/{dzień}/{calls, delegacje, obsada}` — produkuje je Szturchacz, nie ta
-  apka) → wiąże zlecenia z rozmowami po id wpisów forum (logika z legacy wariantu
-  test_0808: `zlecenie_post_id` / `zlec_po_tel` / `post_id`, fallback po numerze) →
+  (`ew_phone_log/{dzień}/{calls, delegacje, obsada}` — produkują je Szturchacz ORAZ
+  autopilot starego Wieżowca, który w żywej wersji sam dopisuje delegacje/ponaglenia
+  automatu; nowa apka NIE produkuje) → wiąże zlecenia z rozmowami po id wpisów forum — DOKŁADNIE jak żywa zakładka
+  (wzorzec: kanoniczny `app.py` z repo legacy, identyczny w wiezowiec-app
+  i wiezowiec-test, 5613 linii — NIE pliki archiwalne): odpowiedź po
+  `zlecenie_post_id`, telefon-wywołujący po `zlec_po_tel`, raport po `post_id`,
+  awaryjnie po numerze zamówienia; osierocone podbicie (bez korzenia-zlecenia)
+  dostaje własny wiersz, najstarsze robi za korzeń →
   pokazuje: obsadę dnia, tabelę zleceń telefonicznych z ciągiem ruchów sprawy
   i terminowością (próg 6 h roboczych, 9–17 pn–pt), podsumowanie osobowe ze
   skutecznością każdej osoby, dwa wykresy, porównanie telefonistki vs operatorzy
@@ -26,8 +31,9 @@ Zapis rozmowy kształtującej z właścicielką apki, 2026-08-20. Brief leży w 
   (env), przełączalny bez zmiany kodu. Apka dopisuje wyłącznie oceny do istniejących
   rekordów `calls`. Linki z tabel prowadzą do wpisów forum. Założenie: stara zakładka
   w Wieżowcu zostaje równolegle na czas przejścia.
-- **Działa / zawodzi:** działa — dopracowana logika wiązania i statusów (brać wariant
-  test_0808, nowszy logicznie niż plik „newest"). Zawodzi w legacy: podwójny słownik
+- **Działa / zawodzi:** działa — dopracowana logika wiązania i statusów (wzorzec:
+  kanoniczny żywy `app.py`; decyzja właścicielki: „ma być tak jak w obecnej
+  zakładce"). Zawodzi w legacy: podwójny słownik
   statusów (stare/nowe aliasy), filtrowanie wpisów regexem po treści (kruche), trzy
   niezależne ścieżki odczytu tych samych danych, martwa subkolekcja `nieocenione`.
 - **Luki migracji:** Streamlit → FastAPI/Cloud Run (`cloud-run-build`), tabele
