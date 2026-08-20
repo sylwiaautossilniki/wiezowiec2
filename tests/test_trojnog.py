@@ -20,6 +20,11 @@ def _rekordy():
         {"_dzien": "2026-08-12", "_id": "d1", "numer_zamowienia": "500001", "typ": "zlecenie",
          "id_postu": "9001", "godzina": "10:00", "zlecil": "kasia",
          "do_kogo": "Telefoniści_DE", "grupa": "DE", "tresc": "Zamówienie: 500001 — delegacja telefonu"},
+        # Z1b — DRUGIE zlecenie tej samej sprawy, wcześniejsze niż odpowiedź C1:
+        # odpowiedź wisząca pod wpisem 9001 NIE może domknąć wpisu 9007 (reguła 1 na ostro)
+        {"_dzien": "2026-08-12", "_id": "d1b", "numer_zamowienia": "500001", "typ": "zlecenie",
+         "id_postu": "9007", "godzina": "11:30", "zlecil": "renata",
+         "do_kogo": "Telefoniści_DE", "grupa": "DE", "tresc": "Zamówienie: 500001 — ponowna delegacja"},
         # Z2 — zlecenie POWSTAŁE PO nieudanym telefonie operatora (reguła 2: zlec_po_tel)
         {"_dzien": "2026-08-12", "_id": "d2", "numer_zamowienia": "500002", "typ": "zlecenie",
          "id_postu": "9002", "godzina": "09:31", "zlecil": "marek",
@@ -82,14 +87,20 @@ def test_minuty_robocze():
 
 
 def test_regula_1_odpowiedz_pod_wpisem(wynik):
-    (z1,) = _wiersz(wynik, "500001")
+    w1 = _wiersz(wynik, "500001")
+    assert len(w1) == 2  # dwa wpisy sprawy = dwa wiersze
+    (z1,) = [r for r in w1 if "id=9001" in r["WPIS"]]
     assert z1["STATUS"] == "USTALONO TERMIN"
     assert z1["CZY W TERMINIE"] == "✅ +2h 30min"
     # łańcuch ruchów WŁASNEJ sprawy (w legacy bug: numer z poprzedniej pętli)
     assert "TELEFONIŚCI_DE / anna · 12:30 (USTALONO TERMIN)" in z1["PODJĘTE"]
-    assert "500001" not in z1["PODJĘTE"] or True  # łańcuch nie miesza spraw
     # zły numer (C5, ewa) nie może zostać „najnowszą odpowiedzią"
     assert "ewa" not in z1["PODJĘTE"] and "ZŁY NUMER" not in z1["STATUS"]
+    # odpowiedź spod wpisu 9001 NIE domyka drugiego wpisu 9007, choć jest późniejsza
+    (z1b,) = [r for r in w1 if "id=9007" in r["WPIS"]]
+    assert z1b["CZY W TERMINIE"] == "⏳ czeka"
+    assert z1b["STATUS"] == ""
+    assert "brak telefonu" in z1b["UWAGI"]
 
 
 def test_regula_2_telefon_wywolujacy(wynik):
@@ -150,8 +161,9 @@ def test_telefony_do_zlecen(wynik):
 
 
 def test_niewykonane_i_kto_zlecil(wynik):
-    assert wynik["niewykonane_kraj"] == {"DE": 1}  # tylko Z2 (bez telefonu-wykonania)
+    assert wynik["niewykonane_kraj"] == {"DE": 2}  # Z2 i Z1b (bez telefonu-wykonania)
     kz = {(r["Operator"], r["Grupa"]): r for r in wynik["kto_zlecil"]}
     assert kz[("kasia", "DE")]["Podjęte"] == 1
+    assert kz[("renata", "DE")]["Czeka"] == 1
     assert kz[("marek", "DE")]["Czeka"] == 1
     assert kz[("chatoszturek (automat)", "DE")]["Zlecił"] == 1
