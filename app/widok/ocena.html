@@ -1,0 +1,50 @@
+{% extends "baza.html" %}
+{% block tytul %}Ocena rozmów — Rejestr telefonów{% endblock %}
+{% block tresc %}
+<form class="filtry" method="get" action="/ocena">
+  <label>Od dnia <input class="text-input" type="date" name="od" value="{{ od }}"></label>
+  <label>Do dnia <input class="text-input" type="date" name="do" value="{{ do }}"></label>
+  <button class="btn btn--primary" type="submit">Pokaż</button>
+</form>
+
+{% if ile_rozmow %}
+<div class="panel">
+  <p style="margin:0 0 10px">⏳ <b>{{ ile_rozmow }}</b> rozmów czeka na ocenę w <b>{{ sprawy | length }}</b> sprawach z wybranych dni.
+     Zwykle domyka się sama przy otwarciu sprawy. Numery: {{ numery | join(", ") }}{{ "…" if sprawy | length > 20 }}</p>
+  <p class="meta">Wyjście awaryjne: rozmowy, których automat nie ocenił. Po ocenie rozmowa wchodzi do skuteczności ze znacznikiem ✍️. Ocena obejmuje wszystkie wpisy tej samej sprawy. Nic tu nie kasuje danych — oznaczamy, nie usuwamy.</p>
+  <form method="post" action="/ocena/archiwum-wszystkie"
+        onsubmit="return confirm('Zarchiwizować wszystkie {{ ile_rozmow }} rozmowy z kolejki? Zostaną w logu, poza skutecznością.')">
+    <input type="hidden" name="od" value="{{ od }}"><input type="hidden" name="do" value="{{ do }}">
+    <button class="btn btn--small" type="submit">📦 Zarchiwizuj wszystkie ({{ ile_rozmow }})</button>
+  </form>
+</div>
+{% else %}
+<p class="empty">Nic do oceny w wybranym zakresie — wszystko rozliczone. 🎉</p>
+{% endif %}
+
+{% for nr, wpisy in sprawy.items() %}
+<div class="panel">
+  <div class="karta-sprawy__naglowek">
+    <span>{{ nr }} · {{ wpisy[0].operator }}{% if wpisy[0].osoba %} / {{ wpisy[0].osoba }}{% endif %} · {{ wpisy[0].grupa or "?" }}
+      {% if wpisy | length > 1 %}<span class="badge">wpisów: {{ wpisy | length }}</span>{% endif %}</span>
+    {% if wpisy[0].zlecenie_post_id %}<span class="meta">zlecenie: post {{ wpisy[0].zlecenie_post_id }}</span>{% endif %}
+  </div>
+  {% for c in wpisy %}
+  <p class="meta" style="margin:8px 2px 0">🕒 {{ c._dzien }} {{ c.forum_godzina or c.godzina or "" }}
+    {% if c.wykryte_dnia and c.wykryte_dnia != c._dzien %} · wykryte {{ c.wykryte_dnia }}{% endif %}
+    {% if c.tresc or c.tresc_skrot %} — „{{ (c.tresc or c.tresc_skrot)[:180] }}"{% else %} — (treść niezapisana){% endif %}
+    {% if c.post_id or c.zlecenie_post_id %} · <a href="https://f15.pmgtechnik.com/Wpisy/detailWpis?id={{ c.post_id or c.zlecenie_post_id }}&do_odpid={{ c.post_id or c.zlecenie_post_id }}" target="_blank" rel="noopener">wpis ↗</a>{% endif %}</p>
+  {% endfor %}
+  <form class="filtry" method="post" action="/ocena/zapisz" style="margin-top:10px">
+    <input type="hidden" name="od" value="{{ od }}"><input type="hidden" name="do" value="{{ do }}">
+    <input type="hidden" name="nr" value="{{ nr }}">
+    <label>Status
+      <select class="text-input" name="wynik" required>
+        <option value="" selected disabled>— wybierz status —</option>
+        {% for klucz, nazwa in oceny %}<option value="{{ klucz }}">{{ nazwa }}</option>{% endfor %}
+      </select></label>
+    <button class="btn btn--primary" type="submit" title="Zapisz status dla wszystkich wpisów tej sprawy">💾 Zapisz</button>
+  </form>
+</div>
+{% endfor %}
+{% endblock %}

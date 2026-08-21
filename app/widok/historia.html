@@ -1,0 +1,42 @@
+{% extends "baza.html" %}
+{% block tytul %}Historia spraw — Rejestr telefonów{% endblock %}
+{% block tresc %}
+<form class="filtry" method="get" action="/historia">
+  <label>Od dnia <input class="text-input" type="date" name="od" value="{{ od }}"></label>
+  <label>Do dnia <input class="text-input" type="date" name="do" value="{{ do }}"></label>
+  <label>Nr zamówienia (opcjonalnie) <input class="text-input" type="text" name="nr" value="{{ nr }}" placeholder="np. 377252"></label>
+  <button class="btn btn--primary" type="submit">Pokaż</button>
+  <span class="badge">{{ razem }} spraw · najdłużej trwające na górze</span>
+</form>
+
+{% if not karty %}
+<p class="empty">Brak spraw w wybranym zakresie.</p>
+{% endif %}
+
+{% macro czas_txt(m) %}{% if m >= 480 %}{{ m // 480 }} dni rob.{% elif m >= 60 %}{{ m // 60 }}h {{ m % 60 }}min{% else %}{{ m }} min{% endif %}{% endmacro %}
+
+{% for h in karty %}
+<div class="karta-sprawy">
+  <div class="karta-sprawy__naglowek">
+    <span>{{ h.nr }}</span>
+    <span class="{{ 'karta-sprawy__czas--zly' if h.trwa_min > 480 else ('karta-sprawy__czas--uwaga' if h.trwa_min > 360 else 'karta-sprawy__czas--ok') }}">
+      {{ h.zlecen }} zlec. · {{ h.telefonow }} tel. · {% if h.czeka %}czeka {% endif %}{{ czas_txt(h.trwa_min) }}</span>
+  </div>
+  {% for k in h.kroki %}
+  <div class="krok">
+    <span class="krok__t">{{ k.t }}</span>
+    <span>{{ k.ik }}</span>
+    <span>{{ k.tx }}{% if k.link %} <a href="{{ k.link }}" target="_blank" rel="noopener">[{{ k.pid }}]</a>{% endif %}</span>
+    {% if k.delta_min is not none %}
+    <span class="krok__delta {{ 'krok__delta--zly' if k.delta_min >= 480 else ('krok__delta--uwaga' if k.delta_min > 360 else 'krok__delta--ok') }}">+{{ czas_txt(k.delta_min) }}</span>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% if h.czeka %}<div class="krok"><span class="krok__t"></span><span>⏳</span><span class="meta">nikt jeszcze nie zadzwonił</span></div>{% endif %}
+</div>
+{% endfor %}
+
+{% if razem > limit %}
+<a class="btn" href="/historia?od={{ od }}&do={{ do }}&nr={{ nr }}&limit={{ limit + 25 }}">Pokaż więcej ({{ razem - limit }} spraw)</a>
+{% endif %}
+{% endblock %}

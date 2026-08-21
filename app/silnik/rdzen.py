@@ -607,7 +607,135 @@ def przelicz(dni, calls_zrodlo, deleg_zrodlo, obsada_zrodlo, *, teraz=None, szuk
     for z in niewyk:
         nw_kraj[kraj(z)] = nw_kraj.get(kraj(z), 0) + 1
 
+    # ── „Telefonistki vs operatorzy dzwoniący" — per kraj, zawsze OBA wiersze ──
+    kraje_vs = sorted({kraj(c) for c in calls} | {kraj(z) for z in zlecenia}) or ["?"]
+    vs_kraje = []
+    for kr in kraje_vs:
+        cl_k = [c for c in calls if kraj(c) == kr]
+        if not cl_k:
+            continue                      # kraj bez żadnej rozmowy — pomijany
+        tel_g = [c for c in cl_k if grupowy(c)]
+        ope_g = [c for c in cl_k if not grupowy(c)]
+        for nazwa, grp, pierwszy in (("Telefonistki", tel_g, True),
+                                     ("Operatorzy dzwoniący", ope_g, False)):
+            proc, n_oc = jakosc(grp)
+            if not n_oc:
+                jak = "⏳ czeka"
+            elif n_oc == len(grp):
+                jak = f"{proc}%"
+            else:
+                jak = f"{proc}% (ocenione {n_oc} z {len(grp)})"
+            vs_kraje.append({
+                "Kraj": kr if pierwszy else "",
+                "Grupa": nazwa,
+                "Rozmowy": len(grp),
+                "Z ustaleniami": sum(1 for c in grp if z_ust(c)),
+                "Udział w kraju": f"{round(100 * len(grp) / len(cl_k))}%",
+                "Jakość": jak,
+            })
+
+    # ── „Telefony zakończone kurierem" — PO STATUSIE, dedup per numer (najpóźniejsza) ──
+    kur_by_nr, zwr_by_nr = {}, {}
+    for c in calls:
+        nr_c = str(c.get("numer_zamowienia") or "").strip()
+        if not nr_c:
+            continue
+        w_c = c.get("wynik") or ""
+        if w_c in ("ustalono_termin", "konkret"):
+            kosz = kur_by_nr
+        elif w_c == "zwrot":
+            kosz = zwr_by_nr
+        else:
+            continue
+        if nr_c not in kosz or moment(c) > moment(kosz[nr_c]):
+            kosz[nr_c] = c
+    diamenty = list(kur_by_nr.values())
+    kur_osoby = {}
+    for c in diamenty:
+        klucz = (kto_disp(c), kraj(c))
+        a = kur_osoby.setdefault(klucz, {
+            "Kto": klucz[0], "Kraj": klucz[1],
+            "Typ": "telefonistka" if grupowy(c) else "operator", "Kurierów": 0})
+        a["Kurierów"] += 1
+    kur_kraj = {}
+    for c in diamenty:
+        kur_kraj[kraj(c)] = kur_kraj.get(kraj(c), 0) + 1
+    kurierzy = {
+        "razem": len(diamenty),
+        "telefonistki": sum(1 for c in diamenty if grupowy(c)),
+        "operatorzy": sum(1 for c in diamenty if not grupowy(c)),
+        "procent": (f"{round(100 * len(diamenty) / len(calls))}%" if calls else "—"),
+        "osoby": sorted(kur_osoby.values(), key=lambda r: -r["Kurierów"]),
+        "per_kraj": sorted(kur_kraj.items()),
+        "zwroty": sorted(zwr_by_nr.keys()),
+    }
+
+    # ── historia spraw — pełny przebieg krok po kroku, zatory na górze ──
+    nr_hist = ({str(z.get("numer_zamowienia") or "").strip() for z in zlec_only}
+               | {str(c.get("numer_zamowienia") or "").strip() for c in calls}) - {""}
+    kroki_nr = {}
+    for d in deleg_ext:
+        nr_d = str(d.get("numer_zamowienia") or "").strip()
+        if nr_d not in nr_hist:
+            continue
+        typ_d, bot = (d.get("typ") or "zlecenie"), bool(d.get("bot"))
+        if bot and typ_d == "ponaglenie":
+            ik, tx = "🤖", "PONAGLENIE (automat)"
+        elif bot:
+            ik, tx = "🤖", "DELEGACJA (automat)"
+        elif typ_d == "ponaglenie":
+            ik, tx = "🔁", "PODBICIE wpisu"
+        else:
+            ik, tx = "📨", "ZLECENIE telefonu"
+        if d.get("zlecil"):
+            tx += f' · zlecił: {d.get("zlecil")}'
+        if d.get("do_kogo"):
+            tx += f' · do: {d.get("do_kogo")}'
+        kroki_nr.setdefault(nr_d, []).append({
+            "t": moment(d), "ik": ik, "tx": tx, "tel": False,
+            "pid": str(d.get("id_postu") or "").strip(), "link": d.get("link"),
+            "anulowane": bool(d.get("anulowane")),
+        })
+    for c in calls_ext:
+        nr_c = str(c.get("numer_zamowienia") or "").strip()
+        if nr_c not in nr_hist:
+            continue
+        if grupowy(c):
+            os_ = (c.get("osoba") or "").strip()
+            tx = (f'ODPOWIEDŹ na forum — {kto(c)} / {os_}' if os_
+                  else f'ODPOWIEDŹ na forum — {kto(c)} (osoba nierozpoznana)')
+            ik = "💬"
+        else:
+            ik, tx = "📞", f'TELEFON w sesji — {kto(c)}'
+        tx += f' · {status(c)}'
+        kroki_nr.setdefault(nr_c, []).append({
+            "t": moment(c), "ik": ik, "tx": tx, "tel": True,
+            "pid": str(c.get("post_id") or c.get("zlecenie_post_id") or "").strip(),
+            "link": c.get("link"), "anulowane": False,
+        })
+    historia = []
+    for nr_h, kroki in kroki_nr.items():
+        kroki.sort(key=lambda k: k["t"])
+        if kroki[0]["t"][:10] not in dni_set:
+            continue                      # kotwicą karty jest dzień PIERWSZEGO kroku
+        dts = [datetime.strptime(k["t"], "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
+               for k in kroki]
+        poprz = None
+        for k, d_k in zip(kroki, dts):
+            k["delta_min"] = int(biz_min(poprz, d_k)) if poprz else None
+            k["link"] = link_md(k["link"], k["pid"]) if k["pid"] else ""
+            poprz = d_k
+        n_tel = sum(1 for k in kroki if k["tel"])
+        czeka = n_tel == 0 and not any(k["anulowane"] for k in kroki)
+        trwa = int(biz_min(dts[0], teraz) if czeka else biz_min(dts[0], dts[-1]))
+        historia.append({"nr": nr_h, "zlecen": len(kroki) - n_tel, "telefonow": n_tel,
+                         "trwa_min": trwa, "czeka": czeka, "kroki": kroki})
+    historia.sort(key=lambda h: -h["trwa_min"])
+
     return {
+        "vs_kraje": vs_kraje,
+        "kurierzy": kurierzy,
+        "historia": historia,
         "wiersze": r_all,
         "kto_zlecil": kto_zlecil,
         "telefony_do_zlecen": telefony_do_zlecen,

@@ -1,0 +1,61 @@
+/* Style własne rejestru — na tokenach motywu (theme.css), zero kolorów na sztywno. */
+.tresc { max-width: 1500px; margin: 0 auto; padding: var(--space-4); }
+.zakladki { display: flex; gap: 6px; flex-wrap: wrap; margin-left: 14px; }
+
+/* Pasek filtrów (dzień, zakres, szukaj) */
+.filtry { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-bottom: var(--space-3); }
+.filtry label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.filtry .text-input { margin-bottom: 0; width: auto; }
+
+/* Tabele — szerokie dane przewijają się we WŁASNYM pudle, nie stroną */
+.tabela-zwoj { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+table.tabela { border-collapse: collapse; width: 100%; font-size: 13px; }
+.tabela th { position: sticky; top: 0; background: var(--card-2); color: var(--muted);
+  font-size: 11px; text-transform: uppercase; letter-spacing: .06em; text-align: left;
+  padding: 9px 12px; border-bottom: 1px solid var(--border-2); white-space: nowrap; }
+.tabela td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.tabela tr:last-child td { border-bottom: none; }
+.tabela tr:hover td { background: rgba(56,189,248,.04); }
+.tabela td.nr { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabela td.ciag { min-width: 340px; max-width: 560px; line-height: 1.6; }
+.tabela a { color: var(--accent-soft); }
+.tabela a:hover { text-decoration: underline; }
+
+/* Sygnały terminowości / statusów (kolor tylko sygnałem, nie wypełnieniem) */
+.ok-txt { color: var(--ok); }
+.zle-txt { color: var(--danger); }
+
+/* Kafle liczbowe nad tabelą */
+.kafle { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: var(--space-3); }
+.kafel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
+.kafel__ile { font-size: var(--fs-xl); font-weight: 600; letter-spacing: -.02em; }
+.kafel__co { color: var(--muted); font-size: 12px; }
+
+/* Ocenianie rozmów */
+.ocena-akcje { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Wykresy słupkowe (HTML, jak w żywej zakładce) */
+:root { --slupek-1: #7F77DD; --slupek-2: #1D9E75; }
+.wykresy { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+.slupki { display: flex; gap: 10px; overflow-x: auto; padding: 6px 0; align-items: flex-end; }
+.slupki__kol { min-width: 88px; flex: 1; text-align: center; }
+.slupki__pole { height: 170px; display: flex; align-items: flex-end; justify-content: center; }
+.slupki__bar { width: 34px; border-radius: 3px 3px 0 0; }
+.slupki__kol.malo .slupki__bar { opacity: .45; }
+.slupki__ile { font-size: 12px; font-weight: 500; margin-top: 4px; }
+.slupki__kto { font-size: 11px; color: var(--muted); }
+.slupki__kraj { font-size: 10px; color: var(--muted); opacity: .7; }
+
+/* Historia spraw — karty */
+.karta-sprawy { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 10px; }
+.karta-sprawy__naglowek { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; }
+.karta-sprawy__czas--zly { color: var(--danger); }
+.karta-sprawy__czas--uwaga { color: var(--accent-soft); }
+.karta-sprawy__czas--ok { color: var(--ok); }
+.krok { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; font-size: 13px; }
+.krok__t { color: var(--muted); font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.krok__delta { font-size: 11px; white-space: nowrap; }
+.krok__delta--zly { color: var(--danger); }
+.krok__delta--uwaga { color: var(--accent-soft); }
+.krok__delta--ok { color: var(--ok); }
+.krok a { color: var(--slupek-1); }

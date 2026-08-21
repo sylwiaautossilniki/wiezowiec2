@@ -1,0 +1,219 @@
+{% extends "baza.html" %}
+{% block tytul %}Rejestr telefonów{% endblock %}
+{% block tresc %}
+<form class="filtry" method="get" action="/">
+  <label>Od dnia <input class="text-input" type="date" name="od" value="{{ od }}"></label>
+  <label>Do dnia <input class="text-input" type="date" name="do" value="{{ do }}"></label>
+  <label>Szukaj nr zamówienia <input class="text-input" type="text" name="szukaj" value="{{ szukaj }}" placeholder="np. 377252"></label>
+  <label>Kraj / grupa
+    <select class="text-input" name="kraj" multiple size="2">
+      {% for k in kraje_opcje %}<option value="{{ k }}" {{ 'selected' if k in kraj_wyb else '' }}>{{ k }}</option>{% endfor %}
+    </select></label>
+  <label>Użytkownik / grupa telefonistek
+    <select class="text-input" name="kto" multiple size="2">
+      {% for u in ludzie_opcje %}<option value="{{ u }}" {{ 'selected' if u in kto_wyb else '' }}>{{ u }}</option>{% endfor %}
+    </select></label>
+  <button class="btn btn--primary" type="submit">Pokaż</button>
+</form>
+{% if szukaj %}<p class="meta">🔍 Filtr: numer zawierający „{{ szukaj }}" — {{ w.wiersze | length }} wpisów. Wyczyść pole, żeby wrócić do pełnej listy. (Filtruje tylko tę tabelę.)</p>{% endif %}
+
+<div class="kafle">
+  <div class="kafel"><div class="kafel__ile">{{ w.wiersze | length }}</div><div class="kafel__co">spraw w tabeli</div></div>
+  <div class="kafel"><div class="kafel__ile">{{ jakosc_proc }}%</div><div class="kafel__co">skuteczność ({{ jakosc_n }} ocenionych)</div></div>
+  <div class="kafel"><div class="kafel__ile">{{ w.niewykonane_kraj.values() | sum }}</div><div class="kafel__co">zlecone — nikt nie zadzwonił</div></div>
+  <div class="kafel"><div class="kafel__ile">{{ w.obsada | length }}</div><div class="kafel__co">wpisów obsady</div></div>
+</div>
+
+<h2 class="section-title">👥 Obsada — kto danego dnia był dzwoniący ({{ obsada_dni | length }} dni)</h2>
+<div class="panel">
+  {% if w.obsada %}
+  {% for d, wpisy in obsada_dni.items() %}
+  <p style="margin:4px 0">
+    <b>{{ d }}</b> —
+    {% if wpisy %}
+      {% for o in wpisy %}{% if o.dzwoni %}🟢 <b>{{ o.operator }}</b> ({{ o.grupa }}, dzwoni {{ (o.jezyki or []) | join("/") or "—" }}){% else %}⚪ {{ o.operator }} ({{ o.grupa }}, nie dzwoni){% endif %}{{ " · " if not loop.last }}{% endfor %}
+    {% else %}brak danych o obsadzie{% endif %}
+  </p>
+  {% endfor %}
+  <p class="panel__hint">🟢 dzwoniący · ⚪ tylko zleca. Zapis powstaje przy logowaniu; zmiana ustawień lub grupy w ciągu dnia tworzy kolejny wpis.</p>
+  {% else %}<p class="empty">Brak zapisu obsady w tym zakresie — pojawi się od dnia wdrożenia nowej wersji Szturchacza.</p>{% endif %}
+</div>
+
+<h2 class="section-title">☎️ Zlecenia telefoniczne</h2>
+<p class="meta">Widok na poziomie WPISU powstałego w danym dniu — zlecenia, podbicia i raporty z telefonów. Jeden korzeń = jeden wiersz, choćby podbić było kilka; podbicie wciąga sprawę do swojego dnia. Kolumna Podjęte pokazuje cały łańcuch ruchów, także z późniejszych dni. Ustalenia są 1:1 we wpisie — kliknij link.</p>
+<div class="tabela-zwoj"><table class="tabela">
+  <tr><th>Nr zamówienia</th><th>Wpis</th><th>Zlecono</th><th>Od kogo</th><th>Do kogo</th>
+      <th>Podjęte</th><th>Czy w terminie</th><th>Status</th><th>Uwagi</th></tr>
+  {% for r in w.wiersze %}
+  <tr>
+    <td class="nr">{{ r["NR ZAMÓWIENIA"] }}</td>
+    <td>{% if r["WPIS"] %}<a href="{{ r["WPIS"] }}" target="_blank" rel="noopener">wpis ↗</a>{% else %}—{% endif %}</td>
+    <td class="nr">{{ r["ZLECONO"] }}</td>
+    <td>{{ r["OD KOGO"] }}</td>
+    <td>{{ r["DO KOGO"] }}</td>
+    <td class="ciag">{{ r["PODJĘTE"] }}</td>
+    <td class="nr {{ 'ok-txt' if '✅' in r['CZY W TERMINIE'] else ('zle-txt' if '❌' in r['CZY W TERMINIE'] else '') }}">{{ r["CZY W TERMINIE"] }}</td>
+    <td>{{ r["STATUS"] or "—" }}</td>
+    <td>{{ r["UWAGI"] }}</td>
+  </tr>
+  {% endfor %}
+  {% if not w.wiersze %}<tr><td colspan="9" class="empty">Brak spraw w wybranym zakresie.</td></tr>{% endif %}
+</table></div>
+<p style="margin-top:10px"><a class="btn btn--small" href="/csv?od={{ od }}&do={{ do }}&szukaj={{ szukaj }}{% for k in kraj_wyb %}&kraj={{ k }}{% endfor %}{% for u in kto_wyb %}&kto={{ u }}{% endfor %}">⬇️ CSV — telefony i zlecenia</a></p>
+
+<div class="wykresy" style="margin-top:14px">
+  <div class="panel">
+    <h2 class="panel__title">Kto zlecił telefony</h2>
+    <div class="tabela-zwoj"><table class="tabela">
+      <tr><th>Operator</th><th>Grupa</th><th>Zlecił</th><th>Podjęte</th><th>Czeka</th></tr>
+      {% for r in w.kto_zlecil %}
+      <tr><td>{{ r.Operator }}</td><td>{{ r.Grupa }}</td><td class="nr">{{ r["Zlecił"] }}</td>
+          <td class="nr">{{ r["Podjęte"] }}</td><td class="nr">{{ r.Czeka }}</td></tr>
+      {% endfor %}
+    </table></div>
+  </div>
+  <div class="panel">
+    <h2 class="panel__title">Telefony do zleceń — kto wykonał</h2>
+    <div class="tabela-zwoj"><table class="tabela">
+      <tr><th>Kto</th><th>Łącznie</th><th>Termin</th><th>Termin na termin</th><th>Nieodebrane</th><th>Inne</th></tr>
+      {% for r in w.telefony_do_zlecen %}
+      <tr><td>{{ r.KTO }}</td><td class="nr">{{ r["ŁĄCZNIE"] }}</td><td class="nr">{{ r.TERMIN }}</td>
+          <td class="nr">{{ r["TERMIN NA TERMIN"] }}</td><td class="nr">{{ r.NIEODEBRANE }}</td><td class="nr">{{ r.INNE }}</td></tr>
+      {% endfor %}
+    </table></div>
+  </div>
+</div>
+
+<h2 class="section-title">👥 Podsumowanie osobowe</h2>
+<p class="meta">Jeden wiersz na osobę — bez podziału na kraje. „Typ" pokazuje rolę z obsady dnia. Zwrot wliczony do nieefektywnych (tylko w tej tabeli).</p>
+<div class="tabela-zwoj"><table class="tabela">
+  <tr><th>Kto</th><th>Typ</th><th>Termin na termin</th><th>Kurier</th><th>Nieodebrane</th>
+      <th>Nieefektywne</th><th>Telefony</th><th>Zlecił</th><th>Skuteczność</th></tr>
+  {% for r in w.osoby %}
+  <tr><td>{{ r.KTO }}</td><td>{{ r.TYP }}</td><td class="nr">{{ r["TERMIN NA TERMIN"] }}</td>
+      <td class="nr">{{ r.KURIER }}</td><td class="nr">{{ r.NIEODEBRANE }}</td>
+      <td class="nr">{{ r.NIEEFEKTYWNE }}</td><td class="nr">{{ r.TELEFONY }}</td>
+      <td class="nr">{{ r["ZLECIŁ"] }}</td><td class="nr">{{ r["SKUTECZNOŚĆ"] }}</td></tr>
+  {% endfor %}
+</table></div>
+
+{% if w.niewykonane_kraj %}
+<h2 class="section-title">⚠️ Zlecone, nikt nie zadzwonił</h2>
+<div class="panel">
+  <div class="tabela-zwoj"><table class="tabela">
+    <tr><th>Kraj</th><th>Zleceń bez telefonu</th></tr>
+    {% for kraj, ile in w.niewykonane_kraj.items() | sort(attribute='1', reverse=true) %}
+    <tr><td>{{ kraj }}</td><td class="nr">{{ ile }}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% endif %}
+
+{% if osoby_wykres %}
+<h2 class="section-title">📞 Kto ile wykonał rozmów</h2>
+<div class="panel"><div class="slupki">
+  {% for r in osoby_wykres %}
+  <div class="slupki__kol {{ 'malo' if r._n < 3 else '' }}">
+    <div class="slupki__pole"><div class="slupki__bar" style="background:var(--slupek-1);height:{{ [2, (160 * r._n / max_n) | int] | max }}px"></div></div>
+    <div class="slupki__ile">{{ r._n }}</div>
+    <div class="slupki__kto">{{ r.KTO }}</div>
+    <div class="slupki__kraj">{{ r._kraj }}</div>
+  </div>
+  {% endfor %}
+</div></div>
+
+<h2 class="section-title">🎯 Skuteczność tych samych osób</h2>
+<div class="panel"><div class="slupki">
+  {% for r in osoby_wykres %}
+  <div class="slupki__kol {{ 'malo' if r._n < 3 else '' }}">
+    <div class="slupki__pole"><div class="slupki__bar" style="background:var(--slupek-2);height:{{ [2, (160 * r._j / 100) | int] | max }}px"></div></div>
+    <div class="slupki__ile">{{ r._j }}%</div>
+    <div class="slupki__kto">{{ r.KTO }}</div>
+    <div class="slupki__kraj">{{ r._kraj }}</div>
+  </div>
+  {% endfor %}
+</div>
+<p class="panel__hint">Kolejność ta sama co wyżej. Wyszarzone = mniej niż 3 rozmowy.</p></div>
+{% endif %}
+
+{% if w.vs_kraje %}
+<h2 class="section-title">⚖️ Telefonistki vs operatorzy dzwoniący</h2>
+<p class="meta">Dwie siły obok siebie, osobno dla każdego kraju — kto wykonuje więcej rozmów i z jakim skutkiem.</p>
+<div class="tabela-zwoj"><table class="tabela">
+  <tr><th>Kraj</th><th>Grupa</th><th>Rozmowy</th><th>Z ustaleniami</th><th>Udział w kraju</th><th>Jakość</th></tr>
+  {% for r in w.vs_kraje %}
+  <tr><td>{{ r.Kraj }}</td><td>{{ r.Grupa }}</td><td class="nr">{{ r.Rozmowy }}</td>
+      <td class="nr">{{ r["Z ustaleniami"] }}</td><td class="nr">{{ r["Udział w kraju"] }}</td>
+      <td>{{ r["Jakość"] }}</td></tr>
+  {% endfor %}
+</table></div>
+{% endif %}
+
+<h2 class="section-title">💎 Telefony zakończone kurierem</h2>
+<p class="meta">Telefony, które dały możliwość zamówienia kuriera — rozmowy ze statusem USTALONO TERMIN. Jakość rozmowy, nie faktyczne zamówienie; zwroty osobno; jeden kurier na zamówienie.</p>
+<div class="kafle">
+  <div class="kafel"><div class="kafel__ile">{{ w.kurierzy.razem }}</div><div class="kafel__co">💎 kurier po telefonie</div></div>
+  <div class="kafel"><div class="kafel__ile">{{ w.kurierzy.telefonistki }}</div><div class="kafel__co">telefonistki</div></div>
+  <div class="kafel"><div class="kafel__ile">{{ w.kurierzy.operatorzy }}</div><div class="kafel__co">operatorzy</div></div>
+  <div class="kafel"><div class="kafel__ile">{{ w.kurierzy.procent }}</div><div class="kafel__co">% rozmów z kurierem</div></div>
+</div>
+{% if w.kurierzy.osoby %}
+<div class="tabela-zwoj"><table class="tabela">
+  <tr><th>Kto</th><th>Kraj</th><th>Typ</th><th>Kurierów</th></tr>
+  {% for r in w.kurierzy.osoby %}
+  <tr><td>{{ r.Kto }}</td><td>{{ r.Kraj }}</td><td>{{ r.Typ }}</td><td class="nr">{{ r["Kurierów"] }}</td></tr>
+  {% endfor %}
+</table></div>
+<p class="meta">Per kraj: {% for k, ile in w.kurierzy.per_kraj %}{{ k }}: {{ ile }}{{ " · " if not loop.last }}{% endfor %}</p>
+{% else %}
+<p class="empty">Brak rozmów zakończonych ustalonym terminem odbioru w tym zakresie.</p>
+{% endif %}
+{% if w.kurierzy.zwroty %}
+<p class="meta">↩️ Osobno — <b>zwroty towaru: {{ w.kurierzy.zwroty | length }}</b> (klient rezygnuje z wymiany i oddaje naszą część): {{ w.kurierzy.zwroty[:12] | join(", ") }}</p>
+{% endif %}
+
+{% if nieprod or w.nie_rozmowy or w.bez_rozmowy %}
+<h2 class="section-title">🔍 Nieproduktywne i nie-rozmowy — do kontroli</h2>
+<div class="panel"><ul class="list">
+  {% for c in nieprod %}
+  <li><span>{{ c._dzien }} {{ c.godzina or "" }} · {{ c.numer_zamowienia }} · {{ c.operator }}{% if c.osoba %} / {{ c.osoba }}{% endif %} — NIEPRODUKTYWNE</span>
+      <span class="meta">{{ (c.tresc or c.tresc_skrot or "")[:90] }}</span></li>
+  {% endfor %}
+  {% for c in w.nie_rozmowy %}
+  <li><span>{{ c._dzien }} {{ c.godzina or "" }} · {{ c.numer_zamowienia }} · {{ c.operator }}{% if c.osoba %} / {{ c.osoba }}{% endif %} — {{ "☎️✖ ZŁY NUMER" if c.wynik == "zly_numer" else "— NIE ZADZWONIŁA" }}</span>
+      <span class="meta">{{ (c.tresc or c.tresc_skrot or "")[:90] }}</span></li>
+  {% endfor %}
+  {% for c in w.bez_rozmowy %}
+  <li><span>{{ c._dzien }} {{ c.godzina or "" }} · {{ c.numer_zamowienia }} · {{ c.operator }}{% if c.osoba %} / {{ c.osoba }}{% endif %} — WPIS BEZ ROZMOWY</span>
+      <span class="meta">{{ (c.tresc or c.tresc_skrot or "")[:90] }}</span></li>
+  {% endfor %}
+</ul></div>
+{% endif %}
+
+{% if w.podejrzane %}
+<h2 class="section-title">Telefony poza przypisanym językiem</h2>
+<div class="panel">
+  <ul class="list">
+    {% for c in w.podejrzane %}
+    <li><span>{{ c.operator }} · {{ c.numer_zamowienia }} · {{ c._dzien }} {{ c.godzina }}</span>
+        <span class="meta">język poza obsadą</span></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<details class="panel" style="margin-top:14px">
+  <summary style="cursor:pointer">🔎 Surowy log zdarzeń (diagnostyka)</summary>
+  <div class="tabela-zwoj" style="margin-top:12px"><table class="tabela">
+    <tr><th>Moment</th><th>Typ</th><th>Nr</th><th>Kto</th><th>Do kogo</th><th>Wynik</th><th>Źródło</th><th>Grupa</th><th>Id postu</th><th>Wykryte</th></tr>
+    {% for r in surowy %}
+    <tr><td class="nr">{{ r.MOMENT }}</td><td>{{ r.TYP }}</td><td class="nr">{{ r.NR }}</td>
+        <td>{{ r.KTO }}</td><td>{{ r["DO KOGO"] }}</td><td>{{ r.WYNIK }}</td>
+        <td>{{ r["ŹRÓDŁO"] }}</td><td>{{ r.GRUPA }}</td><td class="nr">{{ r["ID POSTU"] }}</td>
+        <td class="nr">{{ r.WYKRYTE }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="panel__hint">Zdarzeń: {{ surowy | length }} · zleceń/ponagleń: {{ surowy_liczby.deleg }} · telefonów: {{ surowy_liczby.calls }}{% if surowy_liczby.bez_rozmowy %} · wpisów bez rozmowy: {{ surowy_liczby.bez_rozmowy }}{% endif %} · obsada: {{ surowy_liczby.obsada }}</p>
+  <p class="panel__hint">Log pokazuje WSZYSTKIE zdarzenia z zaznaczonych dni i pokrywa się z tabelami wyżej. Rozmowa telefonistki należy do dnia, w którym operator ją przerobił — godzina pochodzi z wpisu na forum i służy do liczenia czasu reakcji.</p>
+</details>
+{% endblock %}
