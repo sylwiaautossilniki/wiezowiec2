@@ -1,0 +1,16 @@
+# Środowisko i sekrety — NIGDY do repo
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# System / edytory
+.DS_Store
+.idea/
+.vscode/
