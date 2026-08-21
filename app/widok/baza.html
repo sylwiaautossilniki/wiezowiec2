@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block tytul %}📞 Rejestr telefonów{% endblock %}</title>
+  {# ?v=… przełamuje cache przeglądarki po wdrożeniu — podbij przy zmianie stylów #}
+  <script src="{{ P }}/static/theme.js?v=3"></script>
+  <link rel="stylesheet" href="{{ P }}/static/theme.css?v=3">
+  <link rel="stylesheet" href="{{ P }}/static/app.css?v=3">
+  <script src="{{ P }}/static/zakladka.js?v=3" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar__brand" href="{{ P }}">📞 Rejestr telefonów</a>
+    <div class="menu">
+      <span class="status-pill status-pill--active">{{ operator.label or operator.pid }}</span>
+      <a class="btn btn--ghost btn--small" href="https://pulpit.aitossilniki.com/">Pulpit</a>
+    </div>
+  </header>
+  <main class="tresc">
+    {% block tresc %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "telefonistki",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /Users/sylwia/wiezowiec2 && ENV=dev STORE=pamiec DEV_OPERATOR='{\"pid\":\"dev\",\"label\":\"Sylwia (DEV)\",\"roles\":[\"vibecoder\"]}' .venv/bin/python -m uvicorn app.main:app --port 8322"
+      ],
+      "port": 8322
+    }
+  ]
+}

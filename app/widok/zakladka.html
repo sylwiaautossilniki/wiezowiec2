@@ -1,0 +1,215 @@
+{% extends "baza.html" %}
+{% block tresc %}
+{#- Jedna strona = jedna zakładka legacy. Sekcje, nagłówki, podpisy, kolumny i przyciski w tej samej
+    kolejności co w app.py Wieżowca (linie 4313–5613). Cała strona to JEDEN formularz: zmiana widżetu
+    zapisuje stan sesji (jak rerun Streamlita), przyciski niosą nazwę akcji. -#}
+{% macro tabelka(kol, wiersze) -%}
+<div class="tabela-zwoj"><table class="tabela">
+  <thead><tr>{% for k in kol %}<th>{{ k }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for r in wiersze %}<tr>{% for k in kol %}<td>{{ r[k] }}</td>{% endfor %}</tr>{% endfor %}
+  </tbody>
+</table></div>
+{%- endmacro %}
+
+<form id="zakladka" method="post" action="{{ P }}/akcja" autocomplete="off">
+<button type="submit" name="akcja" value="stan" id="akcja-stan" class="ukryty-submit" tabindex="-1" aria-hidden="true">stan</button>
+
+<h3>📞 Telefony — rozliczenie</h3>
+
+<div class="kolumny">
+  <div class="kol" style="flex:2"><label>Od dnia:<input type="date" name="od" value="{{ od }}" data-auto></label></div>
+  <div class="kol" style="flex:2"><label>Do dnia:<input type="date" name="do" value="{{ do }}" data-auto></label></div>
+  <div class="kol" style="flex:3"><label>Kraj / grupa operatorska:
+    <select name="kraj" multiple size="3" data-auto>
+      {% for k in kraje_all %}<option value="{{ k }}" {{ 'selected' if k in f_kraj }}>{{ k }}</option>{% endfor %}
+    </select></label></div>
+</div>
+
+<label>🔍 Szukaj po numerze zamówienia (cała historia sprawy):
+  <input type="text" name="szukaj" value="{{ szukaj }}" placeholder="np. 384178" data-auto></label>
+
+<label>Użytkownik / grupa telefonistek:
+  <select name="user" multiple size="3" data-auto>
+    {% for u in userzy %}<option value="{{ u }}" {{ 'selected' if u in f_user }}>{{ u }}</option>{% endfor %}
+  </select></label>
+
+{# ── NOTKA O OBSADZIE ── #}
+{% if obsada_jest %}
+<details class="rozwiniecie" open>
+  <summary>👥 Obsada — kto danego dnia był dzwoniący ({{ dni | length }} dni)</summary>
+  {% for o in obsada_linie %}<p><b>{{ o.dzien }}</b> — {{ o.html | safe }}</p>{% endfor %}
+  <p class="caption">🟢 dzwoniący · ⚪ tylko zleca. Zapis powstaje przy logowaniu; zmiana ustawień lub grupy w ciągu dnia tworzy kolejny wpis.</p>
+</details>
+{% else %}
+<div class="alert alert--info">Brak zapisu obsady w tym zakresie — pojawi się od dnia wdrożenia nowej wersji Szturchacza.</div>
+{% endif %}
+
+{# ══ 2+3. WSZYSTKIE TELEFONY I ZLECENIA — JEDNA TABELA ══ #}
+<h3>☎️ Zlecenia telefoniczne</h3>
+<p class="caption">Widok na poziomie WPISU powstałego w danym dniu — zlecenia, podbicia i raporty z telefonów. Jeden korzeń = jeden wiersz, choćby podbić było kilka; podbicie wciąga sprawę do swojego dnia. Kolumna PODJĘTE pokazuje cały łańcuch ruchów, także z późniejszych dni. Ustalenia są 1:1 we wpisie — kliknij link.</p>
+{% if tabela.info %}<div class="alert alert--info">{{ tabela.info }}</div>{% endif %}
+<div class="tabela-zwoj"><table class="tabela">
+  <thead><tr>{% for k in KOL %}<th>{{ k }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for r in tabela.wiersze %}<tr>
+    {% for k in KOL %}<td>{% if k == "WPIS" and r[k] %}<a href="{{ r[k] }}" target="_blank" rel="noopener">{{ r[k] | link_tekst }}</a>{% else %}{{ r[k] }}{% endif %}</td>{% endfor %}
+  </tr>{% endfor %}
+  </tbody>
+</table></div>
+{% if tabela.jest_tabela %}
+<p><a class="btn btn--small" href="{{ P }}/csv">⬇️ CSV — telefony i zlecenia</a></p>
+{% if tabela.kto_zlecil %}
+<h4>👤 Kto zlecił telefony</h4>
+{{ tabelka(["Operator", "Grupa", "Zlecił", "Podjęte", "Czeka"], tabela.kto_zlecil) }}
+{% endif %}
+{% endif %}
+
+{# ══ 3b. TELEFONY DO ZLECEŃ Z DANEGO DNIA ══ #}
+<h4>📋 Telefony do zleceń z tego dnia</h4>
+<p class="caption">Ile pracy przyniosły zlecenia złożone w wybranym okresie — kotwicą jest ZLECENIE, nie data rozmowy. Telefon wykonany dziś do wczorajszego zlecenia liczy się we WCZORAJSZYM zestawieniu. Liczby mogą jeszcze rosnąć, dopóki zlecenia są podejmowane. To inna miara niż podsumowanie osobowe niżej — tam liczą się telefony z danego dnia.</p>
+{% if tabela.do_zlec %}
+{{ tabelka(["KTO", "ŁĄCZNIE", "TERMIN", "TERMIN NA TERMIN", "NIEODEBRANE", "INNE"], tabela.do_zlec) }}
+<p class="caption">Liczone są WSZYSTKIE telefony powiązane ze zleceniami z okresu — także te operatorów dzwoniących, które zlecenie wywołały. INNE = nieproduktywne, zwroty, zły numer i rozmowy bez oceny.</p>
+{% else %}
+<p class="caption">Brak telefonów do zleceń z tego okresu.</p>
+{% endif %}
+
+<h3>👥 Podsumowanie osobowe</h3>
+<p class="caption">Jeden wiersz na osobę — bez podziału na kraje. „TYP" pokazuje rolę z obsady dnia wraz z liczbą dni; ktoś może być raz dzwoniący, raz nie. Kategorie liczone z rozmów wykonanych w wybranym zakresie. ZWROT wliczony do NIEEFEKTYWNYCH (tylko w tej tabeli).</p>
+{% if rows_os %}
+{{ tabelka(KOL_OSOBOWE, rows_os) }}
+<p class="caption">SKUTECZNOŚĆ = udział rozmów z ustaleniami (kurier + termin na termin) we wszystkich wykonanych telefonach.</p>
+{% else %}
+<p class="caption">Brak telefonów i zleceń w wybranym zakresie.</p>
+{% endif %}
+
+{# ── ZLECONE, NIKT NIE ZADZWONIŁ — per kraj ── #}
+{% if niewyk_kraj %}
+<h4>⚠️ Zlecone, nikt nie zadzwonił</h4>
+{{ tabelka(["KRAJ", "ZLECEŃ BEZ TELEFONU"], niewyk_kraj) }}
+{% endif %}
+
+{# ── DWA WYKRESY (przepięte na tabelę osobową) ── #}
+{% if wykresy %}
+<h5>📞 Kto ile wykonał rozmów</h5>
+{{ wykresy.rozmowy | safe }}
+<h5>🎯 Skuteczność tych samych osób</h5>
+<p class="caption">Kolejność ta sama co wyżej. Wyszarzone = mniej niż 3 rozmowy.</p>
+{{ wykresy.skutecznosc | safe }}
+{% endif %}
+
+{# ══ 6b. ZBIORCZO: TELEFONISTKI vs OPERATORZY DZWONIĄCY (per kraj) ══ #}
+<h3>⚖️ Telefonistki vs operatorzy dzwoniący</h3>
+<p class="caption">Dwie siły obok siebie, osobno dla każdego kraju — kto wykonuje więcej rozmów i z jakim skutkiem.</p>
+{% if vs %}{{ tabelka(KOL_VS, vs) }}{% else %}<p class="caption">Brak telefonów w wybranym zakresie.</p>{% endif %}
+
+{# ══ 6b1. TELEFONY ZAKOŃCZONE KURIEREM ══ #}
+<h3>💎 Telefony zakończone kurierem</h3>
+<p class="caption">Liczy telefony, które dały MOŻLIWOŚĆ zamówienia kuriera — rozmowy ze statusem USTALONO TERMIN. Oceniamy jakość ROZMOWY; czy operator faktycznie zamówił kuriera, to osobna kwestia. Jest data odbioru, więc kurier ma po co przyjechać. Zwroty liczone osobno: klient oddaje nasz towar, to inny przewóz. Jeden kurier na zamówienie, choćby rozmów było kilka.</p>
+<div class="kolumny">
+  <div class="kol metric" style="flex:1"><div class="metric__label">💎 Kurier po telefonie</div><div class="metric__value">{{ kur.diamenty }}</div></div>
+  <div class="kol metric" style="flex:1"><div class="metric__label">Telefonistki</div><div class="metric__value">{{ kur.tel }}</div></div>
+  <div class="kol metric" style="flex:1"><div class="metric__label">Operatorzy</div><div class="metric__value">{{ kur.op }}</div></div>
+  <div class="kol metric" style="flex:1"><div class="metric__label">% rozmów z kurierem</div><div class="metric__value">{{ kur.proc }}</div></div>
+</div>
+{% if kur.wiersze %}
+{{ tabelka(KOL_KURIERZY, kur.wiersze) }}
+<p class="caption">Per kraj: {{ kur.per_kraj }}</p>
+{% else %}
+<p class="caption">Brak rozmów zakończonych ustalonym terminem odbioru w tym zakresie.</p>
+{% endif %}
+{% if kur.zwroty %}
+<p class="caption">↩️ Osobno — <b>zwroty towaru: {{ kur.zwroty }}</b> (klient rezygnuje z wymiany i oddaje naszą część): {{ kur.zwroty_numery }}</p>
+{% endif %}
+
+{# ══ 6b1b. HISTORIA SPRAW ══ #}
+<details class="rozwiniecie">
+  <summary>🕓 Historia spraw — pełny przebieg krok po kroku</summary>
+  <p class="caption">Wszystkie sprawy z zaznaczonych dni, ułożone od najdłużej trwających — zatory są na górze. Czas przy każdym kroku liczony od kroku poprzedniego, w godzinach roboczych (9–17, bez weekendów).</p>
+  {% if not karty_razem %}
+  <p class="caption">Brak spraw w wybranym zakresie.</p>
+  {% else %}
+  {% for k in karty_html %}{{ k | safe }}{% endfor %}
+  {% if hist_wiecej %}<button class="btn" type="submit" name="akcja" value="hist_more">Pokaż więcej ({{ hist_wiecej }} spraw)</button>{% endif %}
+  {% endif %}
+</details>
+
+{# ══ 6b2. DO KONTROLI I DO ZROBIENIA ══ #}
+{% if kontrola.niepro or kontrola.z_ozn %}
+<div class="kolumny">
+  <div class="kol" style="flex:1">
+    <h4>🔍 Nieproduktywne — do kontroli</h4>
+    <p class="caption">Rozmowy, które nic nie wniosły, oraz zdarzenia niebędące rozmową (zły numer, „nie zadzwoniła") — te ostatnie nie liczą się do telefonów, ale wymagają decyzji. Weryfikacja na forum po numerze wpisu.</p>
+    {% if kontrola.niepro %}{{ tabelka(KOL_NIEPRO, kontrola.niepro) }}{% else %}<p class="caption">Brak — nic do kontroli.</p>{% endif %}
+  </div>
+  <div class="kol" style="flex:1">
+    <h4>📌 Do zrobienia po telefonie</h4>
+    <p class="caption">Rozmowa się udała, ale klient na coś czeka — instrukcja, mail, kontakt ze sprzedawcą albo anulowanie odbioru.</p>
+    {% if kontrola.z_ozn %}{{ tabelka(KOL_Z_OZN, kontrola.z_ozn) }}{% else %}<p class="caption">Brak zadań z telefonów.</p>{% endif %}
+  </div>
+</div>
+{% endif %}
+
+{# ══ 6c. ROZMOWY BEZ OCENY ══ #}
+{% if ile_do_oceny %}
+<div class="alert alert--warning">⏳ <b>{{ ile_do_oceny }} rozmów czeka na ocenę</b> w {{ nr_oc | length }} sprawach przerobionych w wybranych dniach. Zwykle domyka się sama przy otwarciu sprawy. Numery: {{ nr_oc[:20] | join(", ") }}</div>
+{% endif %}
+{% if oc_stare %}
+<details class="rozwiniecie">
+  <summary>🧹 Rozmowy bez oceny spoza wybranych dni ({{ oc_stare }}) — do przejrzenia</summary>
+  <p class="caption">Rozmowy spoza bieżącej pracy — starsze niż dzień przerobienia lub przerobione w innych dniach. Najczęściej historia wątku wciągnięta starym mechanizmem. NIE trzeba ich oceniać ani usuwać — nie liczą się do skuteczności. Usunięcie jest nieodwracalne.</p>
+  {{ tabelka(KOL_STARE, stare) }}
+  <p><a class="btn btn--small" href="{{ P }}/csv-stare">⬇️ CSV — stare zapisy</a></p>
+  <p class="caption">Przejrzyj listę przed usunięciem. Zapisy z „POWIĄZANE ZE ZLECENIEM = NIE" to odpowiedzi na prośby, których nie ma w rejestrze — zwykle historia wątku wciągnięta przy pierwszym otwarciu sprawy.</p>
+  <button class="btn btn--danger" type="submit" name="akcja" value="del_stare">🗑️ Usuń te {{ oc_stare }} zapisów</button>
+</details>
+{% endif %}
+
+{# ══ 6e. RĘCZNA OCENA ROZMÓW ══ #}
+{% if ile_do_oceny %}
+<details class="rozwiniecie" open>
+  <summary>✍️ Oceń rozmowy ręcznie ({{ ile_do_oceny }})</summary>
+  <p class="caption">Wyjście awaryjne: rozmowy przerobione przez operatorów w wybranych dniach, których automat nie potrafił ocenić. Zlecenia bez przerobienia tu nie trafiają. Po ocenie rozmowa wchodzi do skuteczności ze znacznikiem ✍️.</p>
+  <div class="kolumny">
+    <div class="kol" style="flex:3"><p class="caption">Jeśli tych rozmów nie da się już ocenić (stare wpisy, brak treści), możesz je zarchiwizować — znikną z tej listy, ale ZOSTANĄ w logu i w tabelach z oznaczeniem „zarchiwizowane". Nic nie jest kasowane.</p></div>
+    <div class="kol" style="flex:1.4"><button class="btn" type="submit" name="akcja" value="arch_all">📦 Zarchiwizuj wszystkie ({{ ile_do_oceny }})</button></div>
+  </div>
+  {% for g in grupy_oc %}
+  <div class="kolumny ocena-wiersz">
+    <div class="kol" style="flex:3">
+      <p><b>{{ g.nr }}</b> · {{ g.naglowek }}</p>
+      {% if g.zlecenie %}<p class="caption">zlecenie: post {{ g.zlecenie }}</p>{% endif %}
+      {% for w in g.wpisy %}<p class="caption">{{ w }}</p>{% endfor %}
+    </div>
+    <div class="kol" style="flex:3">
+      <select name="oc_{{ g.nr }}" aria-label="Status:" data-auto>
+        {% for o in OPCJE %}<option value="{{ o }}" {{ 'selected' if o == g.wybor }}>{{ o }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="kol" style="flex:1.2"><button class="btn" type="submit" name="akcja" value="ocena:{{ g.nr }}" title="Zapisz status dla wszystkich wpisów tej sprawy">💾</button></div>
+  </div>
+  {% endfor %}
+  {% if komunikat and komunikat.gdzie == "ocena" %}<div class="alert alert--{{ komunikat.typ }}">{{ komunikat.tekst }}</div>{% endif %}
+</details>
+{% endif %}
+
+{# ══ 7. SUROWY LOG ══ #}
+<details class="rozwiniecie">
+  <summary>🔎 Surowy log zdarzeń (diagnostyka)</summary>
+  {{ tabelka(KOL_SUROWY, surowy.wiersze) }}
+  <p class="caption">{{ surowy.podpis }}</p>
+  <p class="caption">Log pokazuje WSZYSTKIE zdarzenia z zaznaczonych dni i pokrywa się z tabelami wyżej. Rozmowa telefonistki należy do dnia, w którym operator ją przerobił — godzina pochodzi z wpisu na forum i służy do liczenia czasu reakcji.</p>
+</details>
+
+{# ══ 8. CZYSZCZENIE DANYCH ══ #}
+<details class="rozwiniecie">
+  <summary>🗑️ Wyczyść dane telefoniczne (nieodwracalne)</summary>
+  <div class="alert alert--warning">Usunie telefony, zlecenia i obsadę z dni <b>{{ od }} — {{ do }}</b>. Służy do skasowania błędnych wpisów sprzed poprawki. Operacji NIE da się cofnąć.</div>
+  <label class="checkbox"><input type="checkbox" name="clr_ok" value="1" id="clr_ok" {{ 'checked' if clr_ok }} data-auto> Rozumiem, że danych nie da się odzyskać</label>
+  <button class="btn btn--danger" type="submit" name="akcja" value="clr" id="btn_clr" {{ '' if clr_ok else 'disabled' }}>🗑️ Wyczyść dane z tego zakresu</button>
+  {% if komunikat and komunikat.gdzie == "clr" %}<div class="alert alert--{{ komunikat.typ }}">{{ komunikat.tekst }}</div>{% endif %}
+</details>
+
+</form>
+{% endblock %}

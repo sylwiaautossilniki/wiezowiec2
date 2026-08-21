@@ -1,0 +1,55 @@
+/* Style zakładki — na tokenach motywu (theme.css). Układ odwzorowuje stronę Streamlita:
+   sekcje jedna pod drugą, kolumny (st.columns), rozwinięcia (st.expander), tabele (st.dataframe). */
+.tresc { max-width: 1500px; margin: 0 auto; padding: var(--space-4); }
+:root { --text-danger: #E5484D; --text-warning: #F5A524; --text-success: #1D9E75; }
+
+h3 { font-size: 20px; font-weight: 600; margin: 26px 0 10px; letter-spacing: -.01em; }
+h4 { font-size: 16px; font-weight: 600; margin: 22px 0 8px; }
+h5 { font-size: 14px; font-weight: 600; margin: 18px 0 6px; }
+.caption { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin: 4px 0 10px; }
+
+/* st.columns */
+.kolumny { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin: 6px 0 12px; }
+.kol { min-width: 0; flex: 1; }
+.ocena-wiersz { border-top: 1px solid var(--border); padding-top: 8px; }
+
+/* Pola jak w Streamlicie: etykieta nad polem */
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-2); margin-bottom: 10px; }
+label.checkbox { flex-direction: row; align-items: center; gap: 8px; }
+input[type="date"], input[type="text"], select {
+  padding: 8px 11px; border-radius: var(--radius-sm); border: 1px solid var(--border-2);
+  background: var(--box); color: var(--text); font-size: var(--fs-base); font-family: inherit; }
+input:focus, select:focus { outline: none; border-color: rgba(56,189,248,.55); box-shadow: 0 0 0 3px rgba(56,189,248,.13); }
+select[multiple] { min-height: 78px; }
+
+/* Komunikaty (st.info / st.warning / st.success / st.error) */
+.alert { border-radius: var(--radius-sm); padding: 10px 14px; margin: 10px 0; font-size: 13.5px; border: 1px solid var(--border-2); background: var(--card); }
+.alert--info { border-left: 3px solid var(--accent); }
+.alert--warning { border-left: 3px solid var(--text-warning); }
+.alert--success { border-left: 3px solid var(--text-success); }
+.alert--error { border-left: 3px solid var(--text-danger); }
+
+/* st.expander */
+details.rozwiniecie { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 14px 10px; margin: 12px 0; background: var(--card); }
+details.rozwiniecie > summary { cursor: pointer; padding: 11px 0; font-weight: 600; list-style: none; }
+details.rozwiniecie > summary::before { content: "▸ "; color: var(--muted); }
+details.rozwiniecie[open] > summary::before { content: "▾ "; }
+
+/* st.dataframe */
+.tabela-zwoj { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); margin: 6px 0 10px; }
+table.tabela { border-collapse: collapse; width: 100%; font-size: 13px; }
+.tabela th { position: sticky; top: 0; background: var(--card-2); color: var(--muted); font-size: 11px;
+  text-transform: uppercase; letter-spacing: .04em; text-align: left; padding: 8px 11px;
+  border-bottom: 1px solid var(--border-2); white-space: nowrap; }
+.tabela td { padding: 7px 11px; border-bottom: 1px solid var(--border); vertical-align: top; max-width: 560px; }
+.tabela tr:last-child td { border-bottom: none; }
+.tabela a { color: var(--accent-soft); }
+.tabela a:hover { text-decoration: underline; }
+
+/* st.metric */
+.metric__label { color: var(--muted); font-size: 13px; }
+.metric__value { font-size: var(--fs-2xl); font-weight: 600; letter-spacing: -.02em; }
+
+/* Domyślny submit formularza (zmiana widżetu = zapis stanu) — niewidoczny, ale obecny */
+.ukryty-submit { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+button[disabled] { opacity: .45; cursor: not-allowed; }

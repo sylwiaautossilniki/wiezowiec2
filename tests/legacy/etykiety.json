@@ -1,0 +1,564 @@
+[
+ {
+  "lineno": 4314,
+  "typ": "naglowek",
+  "tekst": "📞 Telefony — rozliczenie"
+ },
+ {
+  "lineno": 4321,
+  "typ": "pole",
+  "tekst": "Od dnia"
+ },
+ {
+  "lineno": 4323,
+  "typ": "pole",
+  "tekst": "Do dnia"
+ },
+ {
+  "lineno": 4325,
+  "typ": "pole",
+  "tekst": "🔍 Szukaj po numerze zamówienia (cała historia sprawy"
+ },
+ {
+  "lineno": 4366,
+  "typ": "pole",
+  "tekst": "Kraj / grupa operatorska"
+ },
+ {
+  "lineno": 4377,
+  "typ": "pole",
+  "tekst": "Użytkownik / grupa telefonistek"
+ },
+ {
+  "lineno": 4387,
+  "typ": "rozwiniecie",
+  "tekst": "👥 Obsada — kto danego dnia był dzwoniący"
+ },
+ {
+  "lineno": 4387,
+  "typ": "rozwiniecie",
+  "tekst": "dni"
+ },
+ {
+  "lineno": 4391,
+  "typ": "naglowek",
+  "tekst": "brak danych o obsadzie"
+ },
+ {
+  "lineno": 4400,
+  "typ": "podpis",
+  "tekst": "🟢 dzwoniący · ⚪ tylko zleca. Zapis powstaje przy logowaniu; zmiana ustawień lub grupy w ciągu dnia tworzy kolejny wpis."
+ },
+ {
+  "lineno": 4403,
+  "typ": "komunikat",
+  "tekst": "Brak zapisu obsady w tym zakresie — pojawi się od dnia wdrożenia nowej wersji Szturchacza."
+ },
+ {
+  "lineno": 4731,
+  "typ": "naglowek",
+  "tekst": "☎️ Zlecenia telefoniczne"
+ },
+ {
+  "lineno": 4732,
+  "typ": "podpis",
+  "tekst": "Widok na poziomie WPISU powstałego w danym dniu — zlecenia, podbicia i raporty z telefonów. Jeden korzeń = jeden wiersz, choćby podbić było kilka; podbicie wciąga sprawę do swojego dnia. Kolumna PODJĘTE pokazuje cały łańcuch ruchów, także z późniejszych dni. Ustalenia są 1:1 we wpisie — kliknij link."
+ },
+ {
+  "lineno": 4954,
+  "typ": "komunikat",
+  "tekst": "🔍 Filtr: numer zawierający"
+ },
+ {
+  "lineno": 4954,
+  "typ": "komunikat",
+  "tekst": "wpisów. Wyczyść pole, żeby wrócić do pełnej listy."
+ },
+ {
+  "lineno": 4957,
+  "typ": "kolumny",
+  "tekst": [
+   "NR ZAMÓWIENIA",
+   "WPIS",
+   "ZLECONO",
+   "OD KOGO",
+   "DO KOGO",
+   "PODJĘTE",
+   "CZY W TERMINIE",
+   "STATUS",
+   "UWAGI"
+  ]
+ },
+ {
+  "lineno": 4961,
+  "typ": "przycisk",
+  "tekst": "⬇️ CSV — telefony i zlecenia"
+ },
+ {
+  "lineno": 4966,
+  "typ": "kolumny",
+  "tekst": [
+   "Operator",
+   "Grupa",
+   "Zlecił",
+   "Podjęte",
+   "Czeka"
+  ]
+ },
+ {
+  "lineno": 4972,
+  "typ": "naglowek",
+  "tekst": "👤 Kto zlecił telefony"
+ },
+ {
+  "lineno": 4977,
+  "typ": "naglowek",
+  "tekst": "📋 Telefony do zleceń z tego dnia"
+ },
+ {
+  "lineno": 4978,
+  "typ": "podpis",
+  "tekst": "Ile pracy przyniosły zlecenia złożone w wybranym okresie — kotwicą jest ZLECENIE, nie data rozmowy. Telefon wykonany dziś do wczorajszego zlecenia liczy się we WCZORAJSZYM zestawieniu. Liczby mogą jeszcze rosnąć, dopóki zlecenia są podejmowane. To inna miara niż podsumowanie osobowe niżej — tam liczą się telefony z danego dnia."
+ },
+ {
+  "lineno": 5007,
+  "typ": "kolumny",
+  "tekst": [
+   "KTO",
+   "ŁĄCZNIE",
+   "TERMIN",
+   "TERMIN NA TERMIN",
+   "NIEODEBRANE",
+   "INNE"
+  ]
+ },
+ {
+  "lineno": 5015,
+  "typ": "podpis",
+  "tekst": "Liczone są WSZYSTKIE telefony powiązane ze zleceniami z okresu — także te operatorów dzwoniących, które zlecenie wywołały. INNE = nieproduktywne, zwroty, zły numer i rozmowy bez oceny."
+ },
+ {
+  "lineno": 5019,
+  "typ": "podpis",
+  "tekst": "Brak telefonów do zleceń z tego okresu."
+ },
+ {
+  "lineno": 5025,
+  "typ": "naglowek",
+  "tekst": "👥 Podsumowanie osobowe"
+ },
+ {
+  "lineno": 5026,
+  "typ": "podpis",
+  "tekst": "Jeden wiersz na osobę — bez podziału na kraje. „TYP\" pokazuje rolę z obsady dnia wraz z liczbą dni; ktoś może być raz dzwoniący, raz nie. Kategorie liczone z rozmów wykonanych w wybranym zakresie. ZWROT wliczony do NIEEFEKTYWNYCH (tylko w tej tabeli)."
+ },
+ {
+  "lineno": 5085,
+  "typ": "kolumny",
+  "tekst": [
+   "KTO",
+   "TYP",
+   "TERMIN NA TERMIN",
+   "KURIER",
+   "NIEODEBRANE",
+   "NIEEFEKTYWNE",
+   "TELEFONY",
+   "ZLECIŁ",
+   "SKUTECZNOŚĆ"
+  ]
+ },
+ {
+  "lineno": 5104,
+  "typ": "podpis",
+  "tekst": "SKUTECZNOŚĆ = udział rozmów z ustaleniami (kurier + termin na termin) we wszystkich wykonanych telefonach."
+ },
+ {
+  "lineno": 5107,
+  "typ": "podpis",
+  "tekst": "Brak telefonów i zleceń w wybranym zakresie."
+ },
+ {
+  "lineno": 5114,
+  "typ": "naglowek",
+  "tekst": "⚠️ Zlecone, nikt nie zadzwonił"
+ },
+ {
+  "lineno": 5115,
+  "typ": "kolumny",
+  "tekst": [
+   "KRAJ",
+   "ZLECEŃ BEZ TELEFONU"
+  ]
+ },
+ {
+  "lineno": 5149,
+  "typ": "naglowek",
+  "tekst": "📞 Kto ile wykonał rozmów"
+ },
+ {
+  "lineno": 5151,
+  "typ": "naglowek",
+  "tekst": "🎯 Skuteczność tych samych osób"
+ },
+ {
+  "lineno": 5152,
+  "typ": "podpis",
+  "tekst": "Kolejność ta sama co wyżej. Wyszarzone = mniej niż 3 rozmowy."
+ },
+ {
+  "lineno": 5156,
+  "typ": "naglowek",
+  "tekst": "⚖️ Telefonistki vs operatorzy dzwoniący"
+ },
+ {
+  "lineno": 5157,
+  "typ": "podpis",
+  "tekst": "Dwie siły obok siebie, osobno dla każdego kraju — kto wykonuje więcej rozmów i z jakim skutkiem."
+ },
+ {
+  "lineno": 5167,
+  "typ": "kolumny",
+  "tekst": [
+   "Kraj",
+   "Grupa",
+   "Rozmowy",
+   "Z ustaleniami",
+   "Udział w kraju",
+   "Jakość"
+  ]
+ },
+ {
+  "lineno": 5180,
+  "typ": "podpis",
+  "tekst": "Brak telefonów w wybranym zakresie."
+ },
+ {
+  "lineno": 5183,
+  "typ": "naglowek",
+  "tekst": "💎 Telefony zakończone kurierem"
+ },
+ {
+  "lineno": 5184,
+  "typ": "podpis",
+  "tekst": "Liczy telefony, które dały MOŻLIWOŚĆ zamówienia kuriera — rozmowy ze statusem USTALONO TERMIN. Oceniamy jakość ROZMOWY; czy operator faktycznie zamówił kuriera, to osobna kwestia. Jest data odbioru, więc kurier ma po co przyjechać. Zwroty liczone osobno: klient oddaje nasz towar, to inny przewóz. Jeden kurier na zamówienie, choćby rozmów było kilka."
+ },
+ {
+  "lineno": 5213,
+  "typ": "metryka",
+  "tekst": "💎 Kurier po telefonie"
+ },
+ {
+  "lineno": 5214,
+  "typ": "metryka",
+  "tekst": "Telefonistki"
+ },
+ {
+  "lineno": 5215,
+  "typ": "metryka",
+  "tekst": "Operatorzy"
+ },
+ {
+  "lineno": 5216,
+  "typ": "metryka",
+  "tekst": "% rozmów z kurierem"
+ },
+ {
+  "lineno": 5222,
+  "typ": "kolumny",
+  "tekst": [
+   "Kto",
+   "Kraj",
+   "Typ",
+   "Kurierów"
+  ]
+ },
+ {
+  "lineno": 5231,
+  "typ": "podpis",
+  "tekst": "Per kraj"
+ },
+ {
+  "lineno": 5233,
+  "typ": "podpis",
+  "tekst": "Brak rozmów zakończonych ustalonym terminem odbioru w tym zakresie."
+ },
+ {
+  "lineno": 5236,
+  "typ": "podpis",
+  "tekst": "↩️ Osobno — zwroty towaru"
+ },
+ {
+  "lineno": 5236,
+  "typ": "podpis",
+  "tekst": "klient rezygnuje z wymiany i oddaje naszą część"
+ },
+ {
+  "lineno": 5241,
+  "typ": "rozwiniecie",
+  "tekst": "🕓 Historia spraw — pełny przebieg krok po kroku"
+ },
+ {
+  "lineno": 5242,
+  "typ": "podpis",
+  "tekst": "Wszystkie sprawy z zaznaczonych dni, ułożone od najdłużej trwających — zatory są na górze. Czas przy każdym kroku liczony od kroku poprzedniego, w godzinach roboczych (9–17, bez weekendów)."
+ },
+ {
+  "lineno": 5312,
+  "typ": "podpis",
+  "tekst": "Brak spraw w wybranym zakresie."
+ },
+ {
+  "lineno": 5359,
+  "typ": "przycisk",
+  "tekst": "Pokaż więcej"
+ },
+ {
+  "lineno": 5359,
+  "typ": "przycisk",
+  "tekst": "spraw"
+ },
+ {
+  "lineno": 5369,
+  "typ": "naglowek",
+  "tekst": "🔍 Nieproduktywne — do kontroli"
+ },
+ {
+  "lineno": 5370,
+  "typ": "podpis",
+  "tekst": "Rozmowy, które nic nie wniosły, oraz zdarzenia niebędące rozmową (zły numer, „nie zadzwoniła\") — te ostatnie nie liczą się do telefonów, ale wymagają decyzji. Weryfikacja na forum po numerze wpisu."
+ },
+ {
+  "lineno": 5374,
+  "typ": "kolumny",
+  "tekst": [
+   "NR ZAMÓWIENIA",
+   "KTO",
+   "ID WPISU",
+   "GODZINA",
+   "KRAJ",
+   "STATUS",
+   "TREŚĆ"
+  ]
+ },
+ {
+  "lineno": 5385,
+  "typ": "podpis",
+  "tekst": "Brak — nic do kontroli."
+ },
+ {
+  "lineno": 5387,
+  "typ": "naglowek",
+  "tekst": "📌 Do zrobienia po telefonie"
+ },
+ {
+  "lineno": 5388,
+  "typ": "podpis",
+  "tekst": "Rozmowa się udała, ale klient na coś czeka — instrukcja, mail, kontakt ze sprzedawcą albo anulowanie odbioru."
+ },
+ {
+  "lineno": 5394,
+  "typ": "kolumny",
+  "tekst": [
+   "NR ZAMÓWIENIA",
+   "DO ZROBIENIA",
+   "STATUS",
+   "ID WPISU",
+   "KRAJ"
+  ]
+ },
+ {
+  "lineno": 5403,
+  "typ": "podpis",
+  "tekst": "Brak zadań z telefonów."
+ },
+ {
+  "lineno": 5438,
+  "typ": "komunikat",
+  "tekst": "⏳"
+ },
+ {
+  "lineno": 5438,
+  "typ": "komunikat",
+  "tekst": "rozmów czeka na ocenę w"
+ },
+ {
+  "lineno": 5438,
+  "typ": "komunikat",
+  "tekst": "sprawach przerobionych w wybranych dniach. Zwykle domyka się sama przy otwarciu sprawy. Numery"
+ },
+ {
+  "lineno": 5442,
+  "typ": "rozwiniecie",
+  "tekst": "🧹 Rozmowy bez oceny spoza wybranych dni"
+ },
+ {
+  "lineno": 5442,
+  "typ": "rozwiniecie",
+  "tekst": "do przejrzenia"
+ },
+ {
+  "lineno": 5444,
+  "typ": "podpis",
+  "tekst": "Rozmowy spoza bieżącej pracy — starsze niż dzień przerobienia lub przerobione w innych dniach. Najczęściej historia wątku wciągnięta starym mechanizmem. NIE trzeba ich oceniać ani usuwać — nie liczą się do skuteczności. Usunięcie jest nieodwracalne."
+ },
+ {
+  "lineno": 5459,
+  "typ": "kolumny",
+  "tekst": [
+   "NR ZAMÓWIENIA",
+   "GRUPA TELEFONISTEK",
+   "OSOBA",
+   "DATA ROZMOWY",
+   "PRZEROBIONE DNIA",
+   "KRAJ",
+   "POWIĄZANE ZE ZLECENIEM"
+  ]
+ },
+ {
+  "lineno": 5460,
+  "typ": "przycisk",
+  "tekst": "⬇️ CSV — stare zapisy"
+ },
+ {
+  "lineno": 5462,
+  "typ": "podpis",
+  "tekst": "Przejrzyj listę przed usunięciem. Zapisy z „POWIĄZANE ZE ZLECENIEM = NIE\" to odpowiedzi na prośby, których nie ma w rejestrze — zwykle historia wątku wciągnięta przy pierwszym otwarciu sprawy."
+ },
+ {
+  "lineno": 5465,
+  "typ": "przycisk",
+  "tekst": "🗑️ Usuń te"
+ },
+ {
+  "lineno": 5465,
+  "typ": "przycisk",
+  "tekst": "zapisów"
+ },
+ {
+  "lineno": 5481,
+  "typ": "rozwiniecie",
+  "tekst": "✍️ Oceń rozmowy ręcznie"
+ },
+ {
+  "lineno": 5482,
+  "typ": "podpis",
+  "tekst": "Wyjście awaryjne: rozmowy przerobione przez operatorów w wybranych dniach, których automat nie potrafił ocenić. Zlecenia bez przerobienia tu nie trafiają. Po ocenie rozmowa wchodzi do skuteczności ze znacznikiem ✍️."
+ },
+ {
+  "lineno": 5499,
+  "typ": "podpis",
+  "tekst": "Jeśli tych rozmów nie da się już ocenić (stare wpisy, brak treści), możesz je zarchiwizować — znikną z tej listy, ale ZOSTANĄ w logu i w tabelach z oznaczeniem „zarchiwizowane\". Nic nie jest kasowane."
+ },
+ {
+  "lineno": 5503,
+  "typ": "przycisk",
+  "tekst": "📦 Zarchiwizuj wszystkie"
+ },
+ {
+  "lineno": 5530,
+  "typ": "podpis",
+  "tekst": "zlecenie: post"
+ },
+ {
+  "lineno": 5536,
+  "typ": "podpis",
+  "tekst": "🕒"
+ },
+ {
+  "lineno": 5540,
+  "typ": "opcje",
+  "tekst": [
+   "— wybierz status —",
+   "USTALONO TERMIN",
+   "USTALONO TERMIN NA TERMIN",
+   "NIEODEBRAŁ",
+   "NIEPRODUKTYWNE",
+   "ZWROT TOWARU (klient rezygnuje z wymiany)",
+   "☎️✖ ZŁY NUMER (nie liczy się jako rozmowa)",
+   "— NIE ZADZWONIŁA (odpisała, ale telefonu nie było)",
+   "❌ to nie była rozmowa (zostaje w logu, poza statystyką)",
+   "📦 zarchiwizuj — nie da się ocenić"
+  ]
+ },
+ {
+  "lineno": 5543,
+  "typ": "przycisk",
+  "tekst": "💾"
+ },
+ {
+  "lineno": 5548,
+  "typ": "komunikat",
+  "tekst": "Najpierw wybierz status."
+ },
+ {
+  "lineno": 5567,
+  "typ": "rozwiniecie",
+  "tekst": "🔎 Surowy log zdarzeń (diagnostyka"
+ },
+ {
+  "lineno": 5585,
+  "typ": "kolumny",
+  "tekst": [
+   "MOMENT",
+   "TYP",
+   "NR",
+   "KTO",
+   "DO KOGO",
+   "WYNIK",
+   "ŹRÓDŁO",
+   "GRUPA",
+   "ID POSTU",
+   "WYKRYTE"
+  ]
+ },
+ {
+  "lineno": 5589,
+  "typ": "podpis",
+  "tekst": "Zdarzeń"
+ },
+ {
+  "lineno": 5589,
+  "typ": "podpis",
+  "tekst": "zleceń/ponagleń"
+ },
+ {
+  "lineno": 5589,
+  "typ": "podpis",
+  "tekst": "telefonów"
+ },
+ {
+  "lineno": 5589,
+  "typ": "podpis",
+  "tekst": "obsada"
+ },
+ {
+  "lineno": 5593,
+  "typ": "podpis",
+  "tekst": "Log pokazuje WSZYSTKIE zdarzenia z zaznaczonych dni i pokrywa się z tabelami wyżej. Rozmowa telefonistki należy do dnia, w którym operator ją przerobił — godzina pochodzi z wpisu na forum i służy do liczenia czasu reakcji."
+ },
+ {
+  "lineno": 5598,
+  "typ": "rozwiniecie",
+  "tekst": "🗑️ Wyczyść dane telefoniczne (nieodwracalne"
+ },
+ {
+  "lineno": 5599,
+  "typ": "komunikat",
+  "tekst": "Usunie telefony, zlecenia i obsadę z dni"
+ },
+ {
+  "lineno": 5599,
+  "typ": "komunikat",
+  "tekst": ". Służy do skasowania błędnych wpisów sprzed poprawki. Operacji NIE da się cofnąć."
+ },
+ {
+  "lineno": 5601,
+  "typ": "pole",
+  "tekst": "Rozumiem, że danych nie da się odzyskać"
+ },
+ {
+  "lineno": 5602,
+  "typ": "przycisk",
+  "tekst": "🗑️ Wyczyść dane z tego zakresu"
+ }
+]
