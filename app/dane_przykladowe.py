@@ -53,7 +53,8 @@ def zasil_przyklady(store):
          "operator": "TELEFONIŚCI_FR", "osoba": "celine", "grupa": "FR", "godzina": "15:10",
          "wynik": "do_oceny", "zlecenie_post_id": "9003", "post_id": "9102"},
         {"_id": "c4", "numer_zamowienia": "377250", "zrodlo": "operator_dzwoniacy",
-         "operator": "piotr", "grupa": "DE", "godzina": "14:00", "wynik": "zwrot"},
+         "operator": "piotr", "grupa": "DE", "godzina": "14:00", "wynik": "zwrot",
+         "oznaczenia": ["wymaga_maila", "kontakt_ze_sprzedawca"]},
     ])
     store.zasil(d1, "calls", [
         {"_id": "c5", "numer_zamowienia": "377256", "zrodlo": "telefonista_zewn",

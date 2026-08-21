@@ -73,7 +73,8 @@
     </table></div>
   </div>
   <div class="panel">
-    <h2 class="panel__title">Telefony do zleceń — kto wykonał</h2>
+    <h2 class="panel__title">📋 Telefony do zleceń z tego dnia</h2>
+    <p class="meta" style="margin-top:0">Kotwicą jest ZLECENIE, nie data rozmowy — telefon z późniejszego dnia liczy się przy dniu zlecenia.</p>
     <div class="tabela-zwoj"><table class="tabela">
       <tr><th>Kto</th><th>Łącznie</th><th>Termin</th><th>Termin na termin</th><th>Nieodebrane</th><th>Inne</th></tr>
       {% for r in w.telefony_do_zlecen %}
@@ -81,6 +82,7 @@
           <td class="nr">{{ r["TERMIN NA TERMIN"] }}</td><td class="nr">{{ r.NIEODEBRANE }}</td><td class="nr">{{ r.INNE }}</td></tr>
       {% endfor %}
     </table></div>
+    <p class="panel__hint">INNE = nieproduktywne, zwroty, zły numer i rozmowy bez oceny.</p>
   </div>
 </div>
 
@@ -172,22 +174,35 @@
 <p class="meta">↩️ Osobno — <b>zwroty towaru: {{ w.kurierzy.zwroty | length }}</b> (klient rezygnuje z wymiany i oddaje naszą część): {{ w.kurierzy.zwroty[:12] | join(", ") }}</p>
 {% endif %}
 
-{% if nieprod or w.nie_rozmowy or w.bez_rozmowy %}
-<h2 class="section-title">🔍 Nieproduktywne i nie-rozmowy — do kontroli</h2>
-<div class="panel"><ul class="list">
-  {% for c in nieprod %}
-  <li><span>{{ c._dzien }} {{ c.godzina or "" }} · {{ c.numer_zamowienia }} · {{ c.operator }}{% if c.osoba %} / {{ c.osoba }}{% endif %} — NIEPRODUKTYWNE</span>
-      <span class="meta">{{ (c.tresc or c.tresc_skrot or "")[:90] }}</span></li>
-  {% endfor %}
-  {% for c in w.nie_rozmowy %}
-  <li><span>{{ c._dzien }} {{ c.godzina or "" }} · {{ c.numer_zamowienia }} · {{ c.operator }}{% if c.osoba %} / {{ c.osoba }}{% endif %} — {{ "☎️✖ ZŁY NUMER" if c.wynik == "zly_numer" else "— NIE ZADZWONIŁA" }}</span>
-      <span class="meta">{{ (c.tresc or c.tresc_skrot or "")[:90] }}</span></li>
-  {% endfor %}
-  {% for c in w.bez_rozmowy %}
-  <li><span>{{ c._dzien }} {{ c.godzina or "" }} · {{ c.numer_zamowienia }} · {{ c.operator }}{% if c.osoba %} / {{ c.osoba }}{% endif %} — WPIS BEZ ROZMOWY</span>
-      <span class="meta">{{ (c.tresc or c.tresc_skrot or "")[:90] }}</span></li>
-  {% endfor %}
-</ul></div>
+{% if nieprod or do_zrobienia %}
+<h2 class="section-title">Do kontroli i do zrobienia</h2>
+<div class="wykresy">
+  {% if nieprod %}
+  <div class="panel">
+    <h2 class="panel__title">🔍 Nieproduktywne — do kontroli</h2>
+    <div class="tabela-zwoj"><table class="tabela">
+      <tr><th>Nr zamówienia</th><th>Kto</th><th>Id wpisu</th><th>Godzina</th><th>Kraj</th><th>Status</th><th>Treść</th></tr>
+      {% for r in nieprod %}
+      <tr><td class="nr">{{ r.NR }}</td><td>{{ r.KTO }}</td><td class="nr">{{ r.ID }}</td>
+          <td class="nr">{{ r.GODZINA }}</td><td>{{ r.KRAJ }}</td><td>{{ r.STATUS }}</td>
+          <td class="ciag">{{ r.TRESC }}</td></tr>
+      {% endfor %}
+    </table></div>
+  </div>
+  {% endif %}
+  {% if do_zrobienia %}
+  <div class="panel">
+    <h2 class="panel__title">📌 Do zrobienia po telefonie</h2>
+    <div class="tabela-zwoj"><table class="tabela">
+      <tr><th>Nr zamówienia</th><th>Do zrobienia</th><th>Status</th><th>Id wpisu</th><th>Kraj</th></tr>
+      {% for r in do_zrobienia %}
+      <tr><td class="nr">{{ r.NR }}</td><td>{{ r["DO ZROBIENIA"] }}</td><td>{{ r.STATUS }}</td>
+          <td class="nr">{{ r.ID }}</td><td>{{ r.KRAJ }}</td></tr>
+      {% endfor %}
+    </table></div>
+  </div>
+  {% endif %}
+</div>
 {% endif %}
 
 {% if w.podejrzane %}

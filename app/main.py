@@ -8,7 +8,17 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from . import config
-from .silnik.rdzen import TZ, jakosc, kraj as kraj_rek, kto_disp, moment, przelicz
+from .silnik.rdzen import (TZ, jakosc, kraj as kraj_rek, kto_disp, moment,
+                           przelicz, status)
+
+# Etykiety zadań po telefonie (pole `oznaczenia`) — jak w żywej zakładce.
+ETYKIETY_OZNACZEN = {
+    "instrukcja_pakowania": "instrukcja pakowania",
+    "wymaga_maila": "mail do klienta",
+    "kontakt_ze_sprzedawca": "kontakt ze sprzedawcą",
+    "anulowanie_odbioru": "anulowanie odbioru",
+    "zmiana_kanalu": "inny kanał",
+}
 from .sso import read_operator, require_user
 from .store import PamieciowyStore
 
@@ -101,8 +111,25 @@ def rejestr(request: Request, od: str = "", do: str = "", szukaj: str = "",
     calls, deleg, obsada = _filtruj(calls, deleg, obsada, kraj, kto)
     w = przelicz(dni, calls, deleg, obsada, szukaj_nr=szukaj.strip())
     proc, n_oc = jakosc(w["calls_pelne"])
-    nieprod = [c for c in w["calls_pelne"]
-               if (c.get("wynik") or "") in ("nieproduktywne", "kontakt_bez_konkretu")]
+    def _kontrola(c, co):
+        return {"NR": c.get("numer_zamowienia", ""), "KTO": kto_disp(c),
+                "ID": str(c.get("zlecenie_post_id") or c.get("post_id") or ""),
+                "GODZINA": c.get("forum_godzina") or c.get("godzina") or "",
+                "KRAJ": kraj_rek(c), "STATUS": status(c), "CO": co,
+                "TRESC": str(c.get("tresc") or c.get("tresc_skrot") or "")[:90],
+                "_mom": moment(c)}
+    nieprod = sorted(
+        [_kontrola(c, "NIEPRODUKTYWNE") for c in w["calls_pelne"]
+         if (c.get("wynik") or "") in ("nieproduktywne", "kontakt_bez_konkretu")]
+        + [_kontrola(c, "NIE-ROZMOWA") for c in w["nie_rozmowy"]],
+        key=lambda r: r["_mom"], reverse=True)
+    do_zrobienia = [{"NR": c.get("numer_zamowienia", ""),
+                     "DO ZROBIENIA": ", ".join(ETYKIETY_OZNACZEN.get(o, o)
+                                               for o in (c.get("oznaczenia") or [])),
+                     "STATUS": status(c),
+                     "ID": str(c.get("zlecenie_post_id") or c.get("post_id") or ""),
+                     "KRAJ": kraj_rek(c)}
+                    for c in w["calls_pelne"] if c.get("oznaczenia")]
     osoby_wykres = [r for r in w["osoby"] if r["_n"] > 0]
     max_n = max([r["_n"] for r in osoby_wykres], default=1) or 1
     # obsada per dzień — jak notka w zakładce (🟢 dzwoniący / ⚪ tylko zleca)
@@ -131,7 +158,8 @@ def rejestr(request: Request, od: str = "", do: str = "", szukaj: str = "",
         "kraje_opcje": kraje_opcje, "kraj_wyb": kraj or [],
         "ludzie_opcje": ludzie_opcje, "kto_wyb": kto or [],
         "w": w, "jakosc_proc": proc, "jakosc_n": n_oc,
-        "nieprod": nieprod, "osoby_wykres": osoby_wykres, "max_n": max_n,
+        "nieprod": nieprod, "do_zrobienia": do_zrobienia,
+        "osoby_wykres": osoby_wykres, "max_n": max_n,
         "obsada_dni": obsada_dni, "surowy": surowy,
         "surowy_liczby": {"deleg": len(deleg_zakres), "calls": len(w["calls_pelne"])
                           - len(w["nie_rozmowy"]) - len(w["bez_rozmowy"]),
